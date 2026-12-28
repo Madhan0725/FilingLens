@@ -21,6 +21,8 @@ _embedder_initialized = False
 
 def _try_init_chroma():
     global _chroma_client, _chroma_collection, _chroma_available
+    if not settings.ENABLE_CHROMADB:
+        return None
     if _chroma_available is not None:
         return _chroma_collection
     with _lock:

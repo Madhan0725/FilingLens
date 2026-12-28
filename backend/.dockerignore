@@ -1,0 +1,14 @@
+env/
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+db.sqlite3
+storage/uploads/*
+storage/processed/*
+storage/page_images/*
+storage/chroma/*
+tests/

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Optional
 import pymupdf
 import pdfplumber
-from apps.core.storage import get_page_image_path
+from apps.core.storage import get_page_image_path, persist_page_image
 from apps.financial.normalizer import detect_currency, detect_unit, normalize_financial_year
 from apps.processors.ocr import run_ocr_on_image
 
@@ -142,6 +142,7 @@ def extract_pdf(file_path: Path, document_id: str, render_all_pages: bool = True
                 img_path = get_page_image_path(document_id, page_num)
                 if img_path.exists():
                     ocr_res = run_ocr_on_image(img_path)
+                    img_filename = persist_page_image(document_id, page_num, img_path)
                     if ocr_res.success and ocr_res.text:
                         combined = ocr_res.text
                         if raw_text and raw_text not in ocr_res.text:
@@ -183,6 +184,8 @@ def extract_pdf(file_path: Path, document_id: str, render_all_pages: bool = True
                         )
                     )
             else:
+                if img_filename:
+                    persist_page_image(document_id, page_num, get_page_image_path(document_id, page_num))
                 digital_count += 1
                 pages.append(
                     ExtractedPageData(

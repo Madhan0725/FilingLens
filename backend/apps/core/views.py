@@ -5,6 +5,7 @@ from django.conf import settings
 from django.db import connection
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from apps.core.storage import check_storage_health
 
 
 def _check_tesseract() -> dict:
@@ -20,16 +21,19 @@ def _check_tesseract() -> dict:
 
 
 def _check_vector_store() -> dict:
+    if not settings.ENABLE_CHROMADB:
+        return {"backend": "bm25_tfidf_hybrid", "available": True}
     try:
         import chromadb  # noqa: F401
         return {"backend": "chromadb", "available": True}
     except Exception:
-        return {"backend": "local_hybrid_tfidf_bm25", "available": True}
+        return {"backend": "bm25_tfidf_hybrid", "available": True}
 
 
 class HealthCheckView(APIView):
     def get(self, request):
         db_ok = True
+        db_engine = "postgresql" if "postgresql" in connection.vendor else connection.vendor
         try:
             with connection.cursor() as cursor:
                 cursor.execute("SELECT 1")
@@ -39,11 +43,13 @@ class HealthCheckView(APIView):
 
         ocr = _check_tesseract()
         vector_store = _check_vector_store()
+        storage = check_storage_health()
 
         return Response(
             {
                 "status": "ok" if db_ok else "degraded",
-                "database": {"connected": db_ok},
+                "database": {"connected": db_ok, "engine": db_engine},
+                "storage": storage,
                 "ocr": ocr,
                 "ai": {
                     "provider": "groq",

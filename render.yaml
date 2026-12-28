@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: filinglens-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ENABLE_CHROMADB
+        value: "False"
+      - key: DB_SSL_REQUIRE
+        value: "true"
+      - key: GROQ_TIMEOUT_SECONDS
+        value: "45"
+      - key: GROQ_MAX_RETRIES
+        value: "2"
+      - key: MAX_UPLOAD_SIZE
+        value: "52428800"
+      - key: S3_REGION
+        value: "us-east-1"
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_BUCKET_NAME
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false

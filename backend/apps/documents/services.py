@@ -1,11 +1,13 @@
 import logging
-import shutil
 import threading
 from collections import defaultdict
 from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
-from apps.core.storage import get_page_image_dir, get_upload_path, safe_remove_file
+from apps.core.storage import (
+    delete_document_storage,
+    open_upload_local_path,
+)
 from apps.documents.models import (
     Document,
     DocumentChunk,
@@ -66,16 +68,13 @@ def process_document_sync(document_id: str, job_id: str | None = None) -> Docume
     job.save()
 
     try:
-        file_path = get_upload_path(doc.stored_filename)
-        if not file_path.exists():
-            raise FileNotFoundError("Stored document file could not be found.")
-
-        if doc.file_type == "pdf":
-            _process_pdf_document(doc, job, file_path)
-        elif doc.file_type in ("xlsx", "xls", "csv"):
-            _process_spreadsheet_document(doc, job, file_path)
-        else:
-            raise ValueError(f"Unsupported file type: {doc.file_type}")
+        with open_upload_local_path(doc.stored_filename) as file_path:
+            if doc.file_type == "pdf":
+                _process_pdf_document(doc, job, file_path)
+            elif doc.file_type in ("xlsx", "xls", "csv"):
+                _process_spreadsheet_document(doc, job, file_path)
+            else:
+                raise ValueError(f"Unsupported file type: {doc.file_type}")
 
         doc.status = Document.Status.COMPLETED
         doc.processed_at = timezone.now()
@@ -388,17 +387,7 @@ def start_document_processing_async(document_id: str) -> ProcessingJob:
 def delete_document_and_artifacts(doc: Document) -> None:
     doc_id = str(doc.id)
     delete_document_chunks(doc_id)
-    try:
-        upload_path = get_upload_path(doc.stored_filename)
-        safe_remove_file(upload_path)
-    except Exception:
-        logger.warning("Could not delete upload file for %s", doc_id)
-    try:
-        img_dir = get_page_image_dir(doc_id)
-        if img_dir.exists():
-            shutil.rmtree(img_dir, ignore_errors=True)
-    except Exception:
-        logger.warning("Could not delete page images for %s", doc_id)
+    delete_document_storage(doc_id, doc.stored_filename)
     doc.delete()
 
 

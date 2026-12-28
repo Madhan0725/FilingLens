@@ -1,5 +1,5 @@
 from django.db.models import Q
-from django.http import FileResponse
+from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
@@ -7,7 +7,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from apps.core.exceptions import AppError
 from apps.core.security import validate_uploaded_file
-from apps.core.storage import get_page_image_path, get_upload_path, save_uploaded_file
+from apps.core.storage import (
+    read_page_image_bytes,
+    read_upload_stream,
+    save_uploaded_file,
+)
 from apps.documents.models import Document, DocumentPage, FinancialFact
 from apps.documents.serializers import (
     DocumentDetailSerializer,
@@ -222,10 +226,10 @@ class DocumentPageImageView(APIView):
     def get(self, request, document_id, page_number):
         doc = get_object_or_404(Document, id=document_id)
         get_object_or_404(DocumentPage, document=doc, page_number=page_number)
-        img_path = get_page_image_path(str(doc.id), int(page_number))
-        if not img_path.exists():
+        img_bytes = read_page_image_bytes(str(doc.id), int(page_number))
+        if img_bytes is None:
             raise AppError("Rendered page image is not available.", status_code=404)
-        return FileResponse(open(img_path, "rb"), content_type="image/png")
+        return HttpResponse(img_bytes, content_type="image/png")
 
 
 class DocumentSheetsView(APIView):
@@ -245,8 +249,8 @@ class DocumentSheetsView(APIView):
 class DocumentFileDownloadView(APIView):
     def get(self, request, document_id):
         doc = get_object_or_404(Document, id=document_id)
-        file_path = get_upload_path(doc.stored_filename)
-        if not file_path.exists():
+        stream, exists = read_upload_stream(doc.stored_filename)
+        if not exists:
             raise AppError("Stored document file is not available.", status_code=404)
         content_types = {
             "pdf": "application/pdf",
@@ -255,7 +259,7 @@ class DocumentFileDownloadView(APIView):
             "csv": "text/csv",
         }
         response = FileResponse(
-            open(file_path, "rb"),
+            stream,
             content_type=content_types.get(doc.file_type, "application/octet-stream"),
         )
         disposition = "inline" if doc.file_type == "pdf" else "attachment"
