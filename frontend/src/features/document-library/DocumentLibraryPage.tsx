@@ -76,40 +76,40 @@ export function DocumentLibraryPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
-            Document Library
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
+            Filing Repository
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-xs sm:text-sm text-slate-400">
             Manage uploaded PDFs, Excel workbooks, and CSV datasets.
           </p>
         </div>
         <Link
           to="/upload"
-          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800"
+          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium"
         >
           <Upload className="w-4 h-4" />
           Upload Filing
         </Link>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+      <div className="bg-[#0b1220] border border-slate-800 rounded-xl p-3 sm:p-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
         <div className="relative col-span-2 sm:flex-1 sm:min-w-[220px]">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by document name, company, CIN, or year..."
-            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+            className="w-full pl-9 pr-3 py-2 text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-700"
+          className="px-3 py-2 text-sm bg-[#0f172a] border border-slate-700 rounded-lg text-slate-200"
         >
           <option value="">All Statuses</option>
           <option value="completed">Completed</option>
@@ -121,7 +121,7 @@ export function DocumentLibraryPage() {
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-700"
+          className="px-3 py-2 text-sm bg-[#0f172a] border border-slate-700 rounded-lg text-slate-200"
         >
           <option value="">All Formats</option>
           <option value="pdf">PDF</option>
@@ -132,25 +132,25 @@ export function DocumentLibraryPage() {
       </div>
 
       {error && (
-        <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div className="p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
           {error}
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-[#0b1220] border border-slate-800 rounded-xl overflow-hidden">
         {loading ? (
-          <div className="py-16 flex items-center justify-center text-slate-500 gap-2 text-sm">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            Loading documents...
+          <div className="py-16 flex items-center justify-center text-slate-400 gap-2 text-sm">
+            <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+            Loading filings...
           </div>
         ) : docs.length === 0 ? (
-          <div className="py-16 px-6 text-center text-sm text-slate-500">
+          <div className="py-16 px-6 text-center text-sm text-slate-400">
             No matching documents found. Upload a PDF, Excel, or CSV file to begin.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-xs font-medium text-slate-500 uppercase tracking-wider">
+            <table className="min-w-full divide-y divide-slate-800/80 text-sm">
+              <thead className="bg-[#0f172a] text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
                 <tr>
                   <th className="px-5 py-3 text-left">Document</th>
                   <th className="px-4 py-3 text-left">Company</th>
@@ -161,20 +161,20 @@ export function DocumentLibraryPage() {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-800/60">
                 {docs.map((doc) => (
-                  <tr key={doc.id} className="hover:bg-slate-50/70">
+                  <tr key={doc.id} className="hover:bg-[#0f172a]/80 transition-colors">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2.5">
                         {doc.file_type === "pdf" ? (
-                          <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                          <FileText className="w-4 h-4 text-rose-400 shrink-0" />
                         ) : (
-                          <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <FileSpreadsheet className="w-4 h-4 text-emerald-400 shrink-0" />
                         )}
                         <div className="min-w-0">
                           <Link
                             to={`/documents/${doc.id}`}
-                            className="font-medium text-slate-900 hover:text-blue-700 truncate block max-w-xs"
+                            className="font-medium text-slate-100 hover:text-blue-400 truncate block max-w-xs"
                           >
                             {doc.original_filename}
                           </Link>
@@ -187,15 +187,15 @@ export function DocumentLibraryPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      {doc.company_name || <span className="text-slate-400">Not detected</span>}
+                    <td className="px-4 py-3 text-xs text-slate-300">
+                      {doc.company_name || <span className="text-slate-600">—</span>}
                     </td>
-                    <td className="px-4 py-3 text-slate-700 text-xs tabular-nums">
+                    <td className="px-4 py-3 text-xs text-slate-300 font-mono tabular-nums">
                       {doc.available_years?.length
                         ? doc.available_years.join(", ")
                         : doc.financial_year || "—"}
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600 tabular-nums">
+                    <td className="px-4 py-3 text-xs text-slate-400 font-mono tabular-nums">
                       {doc.file_type === "pdf"
                         ? `${doc.page_count}p · ${doc.fact_count} facts`
                         : `${doc.sheet_count} sheets · ${doc.fact_count} facts`}
@@ -207,24 +207,24 @@ export function DocumentLibraryPage() {
                       <StatusBadge status={doc.status} />
                     </td>
                     <td className="px-5 py-3 text-right">
-                      <div className="inline-flex items-center gap-2">
+                      <div className="inline-flex items-center gap-2.5">
                         <Link
                           to={`/documents/${doc.id}`}
-                          className="text-xs font-medium text-blue-700 hover:underline"
+                          className="text-xs font-medium text-blue-400 hover:text-blue-300"
                         >
-                          Analyze
+                          Metrics
                         </Link>
                         <Link
                           to={`/ask?doc=${doc.id}`}
-                          className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                          className="text-xs font-medium text-slate-400 hover:text-slate-200"
                         >
-                          Ask
+                          Chat
                         </Link>
                         <button
                           onClick={() => handleReprocess(doc)}
                           disabled={busyId === doc.id}
                           title="Reprocess document"
-                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-40"
+                          className="p-1 text-slate-500 hover:text-slate-200 disabled:opacity-40"
                         >
                           <RefreshCw className="w-3.5 h-3.5" />
                         </button>
@@ -232,7 +232,7 @@ export function DocumentLibraryPage() {
                           onClick={() => handleDelete(doc)}
                           disabled={busyId === doc.id}
                           title="Delete document"
-                          className="p-1 text-slate-400 hover:text-red-600 disabled:opacity-40"
+                          className="p-1 text-slate-500 hover:text-rose-400 disabled:opacity-40"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

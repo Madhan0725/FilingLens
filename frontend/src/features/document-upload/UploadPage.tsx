@@ -1,12 +1,12 @@
 import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  AlertCircle,
   CheckCircle2,
   FileSpreadsheet,
   FileText,
   Loader2,
   Upload,
-  AlertCircle,
   X,
 } from "lucide-react";
 import { extractErrorMessage, getDocumentStatus, uploadDocument } from "../../services/api";
@@ -16,6 +16,15 @@ import { StatusBadge } from "../../components/common/StatusBadge";
 
 const ALLOWED_EXT = [".pdf", ".xlsx", ".xls", ".csv"];
 const MAX_SIZE_BYTES = 50 * 1024 * 1024;
+
+const PIPELINE_STEPS = [
+  { key: "classification", label: "Classifying document structure" },
+  { key: "extraction", label: "Extracting text & worksheet cells" },
+  { key: "ocr", label: "Running OCR for scanned pages" },
+  { key: "normalization", label: "Normalizing Indian financial units" },
+  { key: "indexing", label: "Indexing passages for hybrid RAG" },
+  { key: "completed", label: "Ready for analysis & cited Q&A" },
+];
 
 export function UploadPage() {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -72,9 +81,7 @@ export function UploadPage() {
               }
             : prev
         );
-        if (st.status === "completed" || st.status === "failed") {
-          break;
-        }
+        if (st.status === "completed" || st.status === "failed") break;
       } catch {
         break;
       }
@@ -119,15 +126,20 @@ export function UploadPage() {
   const isSpreadsheet = file ? /\.(xlsx|xls|csv)$/i.test(file.name) : false;
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="max-w-3xl mx-auto space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Upload Filing</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Upload Indian company annual reports, financial statements (`.pdf`), or workbooks (`.xlsx`, `.xls`, `.csv`). Digital PDFs, scanned PDFs (OCR), and multi-sheet workbooks are supported.
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
+          Upload Financial Filing
+        </h1>
+        <p className="mt-1 text-xs sm:text-sm text-slate-400">
+          Upload Indian company reports (<span className="font-mono text-slate-300">.pdf</span>) or workbooks (<span className="font-mono text-slate-300">.xlsx</span>, <span className="font-mono text-slate-300">.xls</span>, <span className="font-mono text-slate-300">.csv</span>). Digital PDFs, scanned OCR PDFs, and multi-sheet workbooks are supported.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-5">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-[#0b1220] border border-slate-800 rounded-xl p-4 sm:p-6 space-y-5"
+      >
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -142,10 +154,10 @@ export function UploadPage() {
           onClick={() => inputRef.current?.click()}
           className={`border-2 border-dashed rounded-xl p-6 sm:p-10 text-center cursor-pointer transition-colors ${
             dragging
-              ? "border-blue-500 bg-blue-50/50"
+              ? "border-blue-500 bg-blue-500/10"
               : file
-              ? "border-emerald-300 bg-emerald-50/30"
-              : "border-slate-300 hover:border-slate-400 bg-slate-50/60"
+              ? "border-emerald-500/50 bg-emerald-500/5"
+              : "border-slate-700 hover:border-slate-500 bg-[#0f172a]/60"
           }`}
         >
           <input
@@ -157,26 +169,28 @@ export function UploadPage() {
           />
           {!file ? (
             <>
-              <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 flex items-center justify-center mx-auto text-slate-500 mb-3">
+              <div className="w-11 h-11 rounded-xl bg-[#0b1220] border border-slate-700 flex items-center justify-center mx-auto text-blue-400 mb-3">
                 <Upload className="w-5 h-5" />
               </div>
-              <div className="text-sm font-medium text-slate-900">
-                Drag and drop a file here, or click to browse
+              <div className="text-sm font-medium text-white">
+                Drop files here or click to browse
               </div>
               <div className="mt-1 text-xs text-slate-500">
-                Supported: PDF, XLSX, XLS, CSV · Max size: 50 MB
+                PDF, XLSX, XLS, CSV · Max size 50 MB
               </div>
             </>
           ) : (
             <div className="flex items-center justify-center gap-3">
               {isSpreadsheet ? (
-                <FileSpreadsheet className="w-8 h-8 text-emerald-600" />
+                <FileSpreadsheet className="w-8 h-8 text-emerald-400 shrink-0" />
               ) : (
-                <FileText className="w-8 h-8 text-blue-600" />
+                <FileText className="w-8 h-8 text-rose-400 shrink-0" />
               )}
-              <div className="text-left">
-                <div className="text-sm font-medium text-slate-900">{file.name}</div>
-                <div className="text-xs text-slate-500">{formatBytes(file.size)}</div>
+              <div className="text-left min-w-0">
+                <div className="text-sm font-medium text-white truncate max-w-[220px] sm:max-w-sm">
+                  {file.name}
+                </div>
+                <div className="text-xs text-slate-400">{formatBytes(file.size)}</div>
               </div>
               <button
                 type="button"
@@ -185,7 +199,7 @@ export function UploadPage() {
                   setFile(null);
                   setError("");
                 }}
-                className="ml-3 p-1 rounded-md hover:bg-slate-200 text-slate-500"
+                className="ml-2 p-1.5 rounded-md hover:bg-slate-800 text-slate-400"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -195,7 +209,7 @@ export function UploadPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
               Company Name (optional)
             </label>
             <input
@@ -203,25 +217,25 @@ export function UploadPage() {
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               placeholder="Auto-detected if omitted"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500"
+              className="w-full px-3 py-2 text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+            <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1.5">
               Financial Year (optional)
             </label>
             <input
               type="text"
               value={financialYear}
               onChange={(e) => setFinancialYear(e.target.value)}
-              placeholder="e.g. FY2025 (auto-detected if omitted)"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-500"
+              placeholder="e.g. FY2025"
+              className="w-full px-3 py-2 text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
             />
           </div>
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+          <div className="flex items-start gap-2 p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
             <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
             <span>{error}</span>
           </div>
@@ -229,13 +243,13 @@ export function UploadPage() {
 
         {uploading && (
           <div className="space-y-2">
-            <div className="flex justify-between text-xs text-slate-600">
+            <div className="flex justify-between text-xs text-slate-400">
               <span>Uploading file...</span>
-              <span className="tabular-nums font-medium">{uploadProgress}%</span>
+              <span className="font-mono font-medium text-blue-300">{uploadProgress}%</span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
               <div
-                className="h-full bg-slate-900 transition-all duration-200"
+                className="h-full bg-blue-500 transition-all duration-200"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
@@ -246,52 +260,64 @@ export function UploadPage() {
           <button
             type="submit"
             disabled={!file || uploading}
-            className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {uploading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <Upload className="w-4 h-4" />
             )}
-            Upload &amp; Process
+            Analyze Filing
           </button>
         </div>
       </form>
 
       {uploadedDoc && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+        <div className="bg-[#0b1220] border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
           <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-3 min-w-0">
               {uploadedDoc.status === "completed" ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" />
               ) : uploadedDoc.status === "failed" ? (
-                <AlertCircle className="w-5 h-5 text-red-600 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-rose-400 mt-0.5 shrink-0" />
               ) : (
-                <Loader2 className="w-5 h-5 text-amber-600 animate-spin mt-0.5" />
+                <Loader2 className="w-5 h-5 text-blue-400 animate-spin mt-0.5 shrink-0" />
               )}
-              <div>
-                <div className="text-sm font-semibold text-slate-900">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-white truncate">
                   {uploadedDoc.original_filename}
                 </div>
-                <div className="text-xs text-slate-500 mt-0.5">
-                  Stage: <strong className="text-slate-700">{jobStage.replace(/_/g, " ")}</strong>
+                <div className="text-xs text-slate-400 mt-0.5">
+                  Stage: <span className="font-mono text-slate-200">{jobStage.replace(/_/g, " ")}</span>
                 </div>
               </div>
             </div>
             <StatusBadge status={uploadedDoc.status} />
           </div>
 
-          {(uploadedDoc.status === "queued" || uploadedDoc.status === "processing") && (
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div
-                className="h-full bg-blue-600 transition-all duration-300"
-                style={{ width: `${Math.max(5, jobProgress)}%` }}
-              />
-            </div>
-          )}
+          <div className="bg-[#0f172a] border border-slate-800 rounded-lg p-3.5 space-y-2">
+            {PIPELINE_STEPS.map((step, idx) => {
+              const thresholds = [10, 25, 45, 65, 85, 100];
+              const done =
+                uploadedDoc.status === "completed" ||
+                (uploadedDoc.status !== "failed" && jobProgress >= thresholds[idx]);
+              return (
+                <div key={step.key} className="flex items-center gap-2 text-xs">
+                  <CheckCircle2
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      done ? "text-emerald-400" : "text-slate-600"
+                    }`}
+                  />
+                  <span className={done ? "text-slate-200" : "text-slate-500"}>
+                    {step.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
 
           {uploadedDoc.status === "failed" && uploadedDoc.error_message && (
-            <div className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+            <div className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg p-3">
               {uploadedDoc.error_message}
             </div>
           )}
@@ -299,31 +325,31 @@ export function UploadPage() {
           {uploadedDoc.status === "completed" && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <div className="text-slate-500">
+                <div className="p-3 rounded-lg bg-[#0f172a] border border-slate-800">
+                  <div className="text-slate-500 uppercase text-[10px] font-semibold">
                     {uploadedDoc.file_type === "pdf" ? "Pages" : "Worksheets"}
                   </div>
-                  <div className="mt-1 font-semibold text-slate-900 tabular-nums">
+                  <div className="mt-1 text-base font-semibold text-white font-mono tabular-nums">
                     {uploadedDoc.file_type === "pdf"
                       ? uploadedDoc.page_count
                       : uploadedDoc.sheet_count}
                   </div>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <div className="text-slate-500">Tables</div>
-                  <div className="mt-1 font-semibold text-slate-900 tabular-nums">
+                <div className="p-3 rounded-lg bg-[#0f172a] border border-slate-800">
+                  <div className="text-slate-500 uppercase text-[10px] font-semibold">Tables</div>
+                  <div className="mt-1 text-base font-semibold text-white font-mono tabular-nums">
                     {uploadedDoc.table_count}
                   </div>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <div className="text-slate-500">Extracted Facts</div>
-                  <div className="mt-1 font-semibold text-slate-900 tabular-nums">
+                <div className="p-3 rounded-lg bg-[#0f172a] border border-slate-800">
+                  <div className="text-slate-500 uppercase text-[10px] font-semibold">Facts</div>
+                  <div className="mt-1 text-base font-semibold text-emerald-400 font-mono tabular-nums">
                     {uploadedDoc.fact_count}
                   </div>
                 </div>
-                <div className="p-3 rounded-lg bg-slate-50 border border-slate-100">
-                  <div className="text-slate-500">Indexed Chunks</div>
-                  <div className="mt-1 font-semibold text-slate-900 tabular-nums">
+                <div className="p-3 rounded-lg bg-[#0f172a] border border-slate-800">
+                  <div className="text-slate-500 uppercase text-[10px] font-semibold">Chunks</div>
+                  <div className="mt-1 text-base font-semibold text-blue-400 font-mono tabular-nums">
                     {uploadedDoc.chunk_count}
                   </div>
                 </div>
@@ -331,15 +357,15 @@ export function UploadPage() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <Link
                   to={`/documents/${uploadedDoc.id}`}
-                  className="flex-1 sm:flex-none text-center px-4 py-2.5 sm:py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800"
+                  className="flex-1 sm:flex-none text-center px-4 py-2.5 sm:py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium"
                 >
-                  Open Financial Analysis
+                  Open Financial Metrics
                 </Link>
                 <Link
                   to={`/ask?doc=${uploadedDoc.id}`}
-                  className="flex-1 sm:flex-none text-center px-4 py-2.5 sm:py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50"
+                  className="flex-1 sm:flex-none text-center px-4 py-2.5 sm:py-2 rounded-lg border border-slate-700 bg-[#0f172a] hover:bg-slate-800 text-slate-200 text-xs font-medium"
                 >
-                  Ask Questions
+                  Ask AI Questions
                 </Link>
               </div>
             </div>

@@ -40,66 +40,72 @@ export function CompanySearchPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-white">
           Company Search &amp; Data Sources
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Discover companies from uploaded documents and view verified external registry integration status.
+        <p className="mt-1 text-xs sm:text-sm text-slate-400">
+          Discover companies from uploaded documents and view external registry provider status.
         </p>
       </div>
 
-      <form onSubmit={handleSearch} className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+      <form
+        onSubmit={handleSearch}
+        className="bg-[#0b1220] border border-slate-800 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row gap-2.5 sm:gap-3"
+      >
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by company name or CIN..."
-            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+            className="w-full pl-9 pr-3 py-2 text-sm bg-[#0f172a] border border-slate-700 text-slate-100 placeholder:text-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
+          className="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium disabled:opacity-50"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Search"}
         </button>
       </form>
 
       {error && (
-        <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div className="p-3.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm">
           {error}
         </div>
       )}
 
       {results.length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-3 border-b border-slate-200 text-sm font-semibold text-slate-900">
+        <div className="bg-[#0b1220] border border-slate-800 rounded-xl overflow-hidden">
+          <div className="px-5 py-3 border-b border-slate-800 text-sm font-semibold text-white">
             Search Results ({results.length})
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-800/70">
             {results.map((item, idx) => (
-              <div key={idx} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div
+                key={idx}
+                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-slate-500" />
-                    <span className="font-semibold text-slate-900 text-sm">{item.name}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Building2 className="w-4 h-4 text-blue-400" />
+                    <span className="font-semibold text-white text-sm">{item.name}</span>
                     <span
-                      className={`text-[11px] px-2 py-0.5 rounded border font-medium ${
+                      className={`text-[10px] px-2 py-0.5 rounded border font-medium ${
                         item.is_live_data
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                          : "bg-slate-100 text-slate-600 border-slate-200"
+                          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                          : "bg-slate-500/15 text-slate-300 border-slate-600/40"
                       }`}
                     >
                       {item.is_live_data ? "Live External" : item.source_label}
                     </span>
                   </div>
-                  <div className="text-xs text-slate-500 flex flex-wrap gap-3">
-                    {item.cin && <span className="font-mono">CIN: {item.cin}</span>}
+                  <div className="text-xs text-slate-400 flex flex-wrap gap-3">
+                    {item.cin && <span className="font-mono text-slate-300">CIN: {item.cin}</span>}
                     {item.available_years.length > 0 && (
                       <span>Years: {item.available_years.join(", ")}</span>
                     )}
@@ -109,7 +115,7 @@ export function CompanySearchPage() {
                 {item.document_ids[0] && (
                   <Link
                     to={`/documents/${item.document_ids[0]}`}
-                    className="text-xs font-medium text-blue-700 hover:underline shrink-0"
+                    className="text-xs font-medium text-blue-400 hover:text-blue-300 shrink-0"
                   >
                     Open Filing →
                   </Link>
@@ -121,27 +127,32 @@ export function CompanySearchPage() {
       )}
 
       <div className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-900">Configured Data Sources</h2>
+        <h2 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          Configured Data Sources
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {sources.map((src) => (
-            <div key={src.provider_id} className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
+            <div
+              key={src.provider_id}
+              className="bg-[#0b1220] border border-slate-800 rounded-xl p-5 space-y-2"
+            >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-sm text-slate-900">{src.name}</span>
+                <span className="font-semibold text-sm text-white">{src.name}</span>
                 <span
-                  className={`text-[11px] px-2 py-0.5 rounded font-medium border ${
+                  className={`text-[10px] px-2 py-0.5 rounded font-medium border whitespace-nowrap ${
                     src.configured
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-amber-50 text-amber-700 border-amber-200"
+                      ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                      : "bg-amber-500/15 text-amber-300 border-amber-500/30"
                   }`}
                 >
-                  {src.configured ? "Active" : "Requires Authorized API"}
+                  {src.configured ? "Active" : "Requires API Key"}
                 </span>
               </div>
-              <div className="text-xs text-slate-600 leading-relaxed">
+              <div className="text-xs text-slate-400 leading-relaxed">
                 {src.description || src.access_notes}
               </div>
               {src.terms && <div className="text-[11px] text-slate-500">Terms: {src.terms}</div>}
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-500">
                 Source type: {src.source_type.replace(/_/g, " ")} · Live data:{" "}
                 {src.live_data ? "Yes" : "No"}
               </div>
@@ -151,8 +162,8 @@ export function CompanySearchPage() {
       </div>
 
       {note && (
-        <div className="flex items-start gap-2 p-3.5 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-600">
-          <Info className="w-4 h-4 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 p-3.5 rounded-lg bg-[#0f172a] border border-slate-800 text-xs text-slate-400">
+          <Info className="w-4 h-4 shrink-0 mt-0.5 text-slate-500" />
           <span>{note}</span>
         </div>
       )}

@@ -3,19 +3,19 @@ interface StatusBadgeProps {
 }
 
 const STYLE_MAP: Record<string, string> = {
-  completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  verified: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  calculated: "bg-blue-50 text-blue-700 border-blue-200",
-  extracted: "bg-sky-50 text-sky-700 border-sky-200",
-  processing: "bg-amber-50 text-amber-700 border-amber-200",
-  queued: "bg-slate-100 text-slate-700 border-slate-200",
-  uploaded: "bg-slate-100 text-slate-700 border-slate-200",
-  partially_verified: "bg-amber-50 text-amber-700 border-amber-200",
-  needs_review: "bg-amber-50 text-amber-700 border-amber-200",
-  ambiguous: "bg-orange-50 text-orange-700 border-orange-200",
-  failed: "bg-red-50 text-red-700 border-red-200",
-  unsupported: "bg-red-50 text-red-700 border-red-200",
-  unavailable: "bg-slate-100 text-slate-600 border-slate-200",
+  completed: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  verified: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  calculated: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+  extracted: "bg-blue-500/15 text-blue-300 border-blue-500/30",
+  processing: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  queued: "bg-slate-500/15 text-slate-300 border-slate-500/30",
+  uploaded: "bg-slate-500/15 text-slate-300 border-slate-500/30",
+  partially_verified: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  needs_review: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  ambiguous: "bg-orange-500/15 text-orange-300 border-orange-500/30",
+  failed: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+  unsupported: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+  unavailable: "bg-slate-500/15 text-slate-400 border-slate-500/30",
 };
 
 const LABEL_MAP: Record<string, string> = {
@@ -27,12 +27,12 @@ const LABEL_MAP: Record<string, string> = {
 
 export function StatusBadge({ status }: StatusBadgeProps) {
   const key = (status || "").toLowerCase();
-  const classes = STYLE_MAP[key] || "bg-slate-100 text-slate-600 border-slate-200";
+  const classes = STYLE_MAP[key] || "bg-slate-500/15 text-slate-300 border-slate-500/30";
   const label = LABEL_MAP[key] || key.replace(/_/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${classes}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border whitespace-nowrap ${classes}`}
     >
       {label}
     </span>
