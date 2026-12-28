@@ -54,24 +54,24 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
             Dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Overview of uploaded financial filings, extraction status, and system readiness.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             to="/upload"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition-colors"
+            className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition-colors"
           >
             <Upload className="w-4 h-4" />
             Upload Filing
           </Link>
           <Link
             to="/ask"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
+            className="flex-1 sm:flex-none justify-center inline-flex items-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
           >
             <MessageSquareText className="w-4 h-4" />
             Ask AI
@@ -87,7 +87,7 @@ export function DashboardPage() {
 
       {summary && (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <StatCard
               label="Total Uploaded"
               value={summary.total_documents}
@@ -269,14 +269,14 @@ function StatCard({
   }[tone];
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-start justify-between">
-      <div>
-        <div className="text-xs font-medium text-slate-500">{label}</div>
-        <div className="mt-2 text-2xl font-semibold text-slate-900 tabular-nums">{value}</div>
-        <div className="mt-1 text-xs text-slate-500">{sub}</div>
+    <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex items-start justify-between gap-2">
+      <div className="min-w-0">
+        <div className="text-[11px] sm:text-xs font-medium text-slate-500">{label}</div>
+        <div className="mt-1.5 sm:mt-2 text-xl sm:text-2xl font-semibold text-slate-900 tabular-nums">{value}</div>
+        <div className="mt-1 text-[11px] sm:text-xs text-slate-500 truncate">{sub}</div>
       </div>
-      <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${iconStyles}`}>
-        <Icon className="w-4.5 h-4.5" />
+      <div className={`w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-lg flex items-center justify-center ${iconStyles}`}>
+        <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
       </div>
     </div>
   );

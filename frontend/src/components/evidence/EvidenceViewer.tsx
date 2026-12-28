@@ -71,9 +71,9 @@ export function EvidenceViewer({ evidence, onClose }: EvidenceViewerProps) {
   const isSpreadsheet = Boolean(evidence.sheet_name && !evidence.page_number);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/30">
-      <div className="w-full max-w-2xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-4">
+    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40">
+      <div className="w-full sm:max-w-2xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs font-medium text-slate-500 uppercase tracking-wide">
               {isSpreadsheet ? (
@@ -117,16 +117,16 @@ export function EvidenceViewer({ evidence, onClose }: EvidenceViewerProps) {
           </button>
         </div>
 
-        <div className="px-5 py-3 bg-slate-50 border-b border-slate-200">
+        <div className="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200">
           <div className="text-[11px] font-medium text-slate-500 uppercase tracking-wide mb-1">
             Cited Excerpt
           </div>
-          <div className="text-xs text-slate-800 bg-white border border-amber-200 rounded-lg p-3 font-mono whitespace-pre-wrap leading-relaxed max-h-36 overflow-y-auto">
+          <div className="text-xs text-slate-800 bg-white border border-amber-200 rounded-lg p-3 font-mono whitespace-pre-wrap break-words leading-relaxed max-h-36 overflow-y-auto">
             {evidence.excerpt || "No excerpt stored."}
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
           {loading && (
             <div className="flex items-center justify-center py-16 text-slate-500 gap-2 text-sm">
               <Loader2 className="w-4 h-4 animate-spin" />

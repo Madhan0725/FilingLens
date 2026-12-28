@@ -138,7 +138,7 @@ export function FinancialAnalysisPage() {
             ) : (
               <FileText className="w-5 h-5 text-blue-600" />
             )}
-            <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 break-words min-w-0">
               {doc.original_filename}
             </h1>
             <StatusBadge status={doc.status} />
@@ -156,7 +156,7 @@ export function FinancialAnalysisPage() {
         </div>
         <Link
           to={`/ask?doc=${doc.id}`}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 shrink-0"
+          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 shrink-0"
         >
           <MessageSquareText className="w-4 h-4" />
           Ask AI about this filing
@@ -303,12 +303,12 @@ export function FinancialAnalysisPage() {
                 <h3 className="text-sm font-semibold text-slate-900 mb-4">
                   Expense Breakdown (INR)
                 </h3>
-                <div className="h-72">
+                <div className="h-64 sm:h-72">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={data.expense_breakdown} layout="vertical" margin={{ left: 24 }}>
+                    <BarChart data={data.expense_breakdown} layout="vertical" margin={{ left: 8, right: 12 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis type="number" tickFormatter={formatChartInr} tick={{ fontSize: 11 }} />
-                      <YAxis dataKey="label" type="category" width={130} tick={{ fontSize: 11 }} />
+                      <XAxis type="number" tickFormatter={formatChartInr} tick={{ fontSize: 10 }} />
+                      <YAxis dataKey="label" type="category" width={100} tick={{ fontSize: 10 }} />
                       <Tooltip formatter={(val: number) => formatCompactInr(val)} />
                       <Bar dataKey="value_inr" name="Amount" fill="#334155" radius={[0, 4, 4, 0]} />
                     </BarChart>

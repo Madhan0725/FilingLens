@@ -127,7 +127,7 @@ export function UploadPage() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
+      <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 space-y-5">
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -140,7 +140,7 @@ export function UploadPage() {
             validateAndSelect(e.dataTransfer.files?.[0] || null);
           }}
           onClick={() => inputRef.current?.click()}
-          className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors ${
+          className={`border-2 border-dashed rounded-xl p-6 sm:p-10 text-center cursor-pointer transition-colors ${
             dragging
               ? "border-blue-500 bg-blue-50/50"
               : file
@@ -246,7 +246,7 @@ export function UploadPage() {
           <button
             type="submit"
             disabled={!file || uploading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {uploading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -328,16 +328,16 @@ export function UploadPage() {
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Link
                   to={`/documents/${uploadedDoc.id}`}
-                  className="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800"
+                  className="flex-1 sm:flex-none text-center px-4 py-2.5 sm:py-2 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800"
                 >
                   Open Financial Analysis
                 </Link>
                 <Link
                   to={`/ask?doc=${uploadedDoc.id}`}
-                  className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50"
+                  className="flex-1 sm:flex-none text-center px-4 py-2.5 sm:py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-medium hover:bg-slate-50"
                 >
                   Ask Questions
                 </Link>

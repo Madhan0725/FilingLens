@@ -78,7 +78,7 @@ export function QuestionAnsweringPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Ask AI</h1>
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">Ask AI</h1>
         <p className="mt-1 text-sm text-slate-600">
           Ask natural-language questions across one, multiple, or all processed PDF and Excel filings. Answers use hybrid RAG, deterministic Python calculations, and traceable citations.
         </p>
@@ -177,7 +177,7 @@ export function QuestionAnsweringPage() {
                   </div>
                   <div className="space-y-1.5 text-xs text-slate-800 font-mono">
                     {item.calculations.map((calc, idx) => (
-                      <div key={idx} className="bg-white/80 rounded p-2 border border-blue-100">
+                      <div key={idx} className="bg-white/80 rounded p-2 border border-blue-100 break-words overflow-x-auto">
                         {formatCalculation(calc)}
                       </div>
                     ))}
@@ -243,23 +243,23 @@ export function QuestionAnsweringPage() {
           e.preventDefault();
           submitQuestion(question);
         }}
-        className="sticky bottom-4 bg-white border border-slate-300 rounded-xl shadow-sm p-2 flex items-center gap-2"
+        className="sticky bottom-16 lg:bottom-4 bg-white border border-slate-300 rounded-xl shadow-md p-2 flex items-center gap-2"
       >
         <input
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask a financial question about your uploaded filings..."
-          className="flex-1 px-3 py-2 text-sm focus:outline-none"
+          placeholder="Ask about your uploaded filings..."
+          className="flex-1 min-w-0 px-3 py-2 text-sm focus:outline-none"
           disabled={asking}
         />
         <button
           type="submit"
           disabled={!question.trim() || asking}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
+          className="shrink-0 inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
         >
           {asking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-          Ask
+          <span className="hidden sm:inline">Ask</span>
         </button>
       </form>
 

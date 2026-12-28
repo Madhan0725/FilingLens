@@ -50,7 +50,7 @@ export function CompanySearchPage() {
         </p>
       </div>
 
-      <form onSubmit={handleSearch} className="bg-white border border-slate-200 rounded-xl p-4 flex gap-3">
+      <form onSubmit={handleSearch} className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row gap-2.5 sm:gap-3">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -64,9 +64,9 @@ export function CompanySearchPage() {
         <button
           type="submit"
           disabled={loading}
-          className="px-5 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
+          className="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
         >
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Search"}
+          {loading ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Search"}
         </button>
       </form>
 
