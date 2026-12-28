@@ -66,14 +66,21 @@ ASGI_APPLICATION = "config.asgi.application"
 
 DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
 is_postgres = DATABASE_URL.startswith(("postgres://", "postgresql://"))
+is_transaction_pooler = is_postgres and (
+    ":6543" in DATABASE_URL
+    or os.environ.get("DB_TRANSACTION_POOLER", "false").lower() in ("1", "true", "yes")
+)
 DATABASES = {
     "default": dj_database_url.parse(
         DATABASE_URL,
-        conn_max_age=600 if is_postgres else 60,
+        conn_max_age=0 if is_transaction_pooler else (600 if is_postgres else 60),
         conn_health_checks=True,
         ssl_require=is_postgres and os.environ.get("DB_SSL_REQUIRE", "true").lower() in ("1", "true", "yes"),
     )
 }
+if is_transaction_pooler:
+    # PgBouncer transaction mode does not support server-side cursors or prepared statements.
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 if DATABASES["default"]["ENGINE"] == "django.db.backends.sqlite3":
     db_name = DATABASES["default"]["NAME"]
     if db_name and not Path(db_name).is_absolute():

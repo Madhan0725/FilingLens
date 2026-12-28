@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -61,24 +61,26 @@ class DocumentListView(APIView):
 class DocumentSummaryView(APIView):
     def get(self, request):
         qs = Document.objects.all()
-        total = qs.count()
-        completed = qs.filter(status=Document.Status.COMPLETED).count()
-        failed = qs.filter(status=Document.Status.FAILED).count()
-        processing = qs.filter(
-            status__in=[Document.Status.PROCESSING, Document.Status.QUEUED]
-        ).count()
-        reports = qs.filter(status=Document.Status.COMPLETED, fact_count__gt=0).count()
+        stats = qs.aggregate(
+            total_documents=Count("id"),
+            processed_documents=Count("id", filter=Q(status=Document.Status.COMPLETED)),
+            failed_documents=Count("id", filter=Q(status=Document.Status.FAILED)),
+            processing_documents=Count(
+                "id",
+                filter=Q(status__in=[Document.Status.PROCESSING, Document.Status.QUEUED]),
+            ),
+            available_financial_reports=Count(
+                "id",
+                filter=Q(status=Document.Status.COMPLETED, fact_count__gt=0),
+            ),
+            pdf_count=Count("id", filter=Q(file_type="pdf")),
+            spreadsheet_count=Count("id", filter=Q(file_type__in=["xlsx", "xls", "csv"])),
+        )
         recent = DocumentListSerializer(qs[:8], many=True).data
         return Response(
             {
-                "total_documents": total,
-                "processed_documents": completed,
-                "processing_documents": processing,
-                "failed_documents": failed,
-                "available_financial_reports": reports,
+                **stats,
                 "total_extracted_facts": FinancialFact.objects.count(),
-                "pdf_count": qs.filter(file_type="pdf").count(),
-                "spreadsheet_count": qs.filter(file_type__in=["xlsx", "xls", "csv"]).count(),
                 "recent_activity": recent,
             }
         )

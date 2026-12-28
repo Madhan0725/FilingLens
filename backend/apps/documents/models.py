@@ -63,6 +63,20 @@ class Document(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status", "-created_at"], name="doc_status_created_idx"),
+            models.Index(fields=["file_type", "status", "-created_at"], name="doc_type_status_created_idx"),
+            models.Index(
+                fields=["created_at"],
+                condition=models.Q(status="completed", fact_count__gt=0),
+                name="doc_ready_reports_idx",
+            ),
+            models.Index(
+                fields=["company_name"],
+                condition=~models.Q(company_name=""),
+                name="doc_nonempty_company_idx",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.original_filename} ({self.status})"
@@ -87,6 +101,9 @@ class ProcessingJob(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["document", "-created_at"], name="job_doc_created_idx"),
+        ]
 
 
 class DocumentPage(models.Model):
@@ -157,6 +174,13 @@ class ExtractedTable(models.Model):
 
     class Meta:
         ordering = ["page_number", "sheet_name", "table_index"]
+        indexes = [
+            models.Index(
+                fields=["document"],
+                condition=models.Q(needs_review=True),
+                name="table_needs_review_idx",
+            ),
+        ]
 
 
 class FinancialFact(models.Model):
@@ -201,6 +225,15 @@ class FinancialFact(models.Model):
         ordering = ["metric_key", "financial_year", "page_number", "sheet_name"]
         indexes = [
             models.Index(fields=["document", "metric_key", "financial_year"]),
+            models.Index(
+                fields=["document", "metric_key", "-confidence", "financial_year"],
+                name="fact_doc_metric_conf_yr_idx",
+            ),
+            models.Index(
+                fields=["document", "metric_key", "financial_year"],
+                condition=models.Q(normalized_value_inr__isnull=False),
+                name="fact_doc_norm_val_idx",
+            ),
         ]
 
 
@@ -220,4 +253,5 @@ class DocumentChunk(models.Model):
         ordering = ["chunk_index"]
         indexes = [
             models.Index(fields=["document", "page_number"]),
+            models.Index(fields=["document", "chunk_index"], name="chunk_doc_idx"),
         ]

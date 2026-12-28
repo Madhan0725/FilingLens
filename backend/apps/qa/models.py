@@ -81,3 +81,9 @@ class Evidence(models.Model):
 
     class Meta:
         ordering = ["-relevance_score", "page_number", "sheet_name"]
+        indexes = [
+            models.Index(
+                fields=["answer", "-relevance_score", "page_number"],
+                name="ev_ans_score_page_idx",
+            ),
+        ]
